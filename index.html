@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a3a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CampoIA">
+<meta name="description" content="Tu agrónomo digital 24/7 para soja y maíz en Argentina">
+<title>CampoIA — Tu agrónomo digital</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifest = {
+  name: "CampoIA",
+  short_name: "CampoIA",
+  description: "Tu agrónomo digital 24/7",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#faf8f3",
+  theme_color: "#1a3a0f",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%231a3a0f' rx='32'/><text y='130' x='96' font-size='110' text-anchor='middle'>🌿</text></svg>", sizes: "192x192", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+const url = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = url;
+document.head.appendChild(link);
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ─── VARIABLES ─────────────────────────────────────────── */
+:root {
+  --verde:        #1a3a0f;
+  --verde-med:    #2d5a1b;
+  --verde-claro:  #4a8c2a;
+  --verde-suave:  #eaf2e3;
+  --acento:       #a8d878;
+  --tierra:       #8b6914;
+  --tierra-claro: #f5ecd4;
+  --crema:        #faf8f3;
+  --texto:        #1a2410;
+  --texto-suave:  #5a6b4a;
+  --borde:        #d4e0c8;
+  --blanco:       #ffffff;
+  --rojo:         #c0392b;
+  --rojo-suave:   #fdecea;
+  --sombra:       0 2px 20px rgba(26,58,15,0.10);
+  --sombra-lg:    0 8px 40px rgba(26,58,15,0.15);
+}
+
+/* ─── RESET ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--crema);
+  color: var(--texto);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAVEGACIÓN INFERIOR ───────────────────────────────── */
+.nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--verde);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2px 20px rgba(0,0,0,0.2);
+}
+.nav-tab {
+  flex: 1;
+  padding: 12px 4px 10px;
+  text-align: center;
+  color: rgba(255,255,255,0.45);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.nav-tab.active { color: #fff; }
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: var(--acento);
+  border-radius: 0 0 4px 4px;
+}
+.nav-icon { font-size: 22px; line-height: 1; }
+
+/* ─── PANTALLAS ─────────────────────────────────────────── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+.screen.active { display: block; }
+
+/* ─── HEADER DE PANTALLA ────────────────────────────────── */
+.screen-header {
+  background: var(--verde);
+  padding: 52px 20px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.screen-header::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; left: -10%; right: -10%;
+  height: 40px;
+  background: var(--crema);
+  border-radius: 50% 50% 0 0;
+}
+.header-logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 30px;
+  color: #fff;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-logo span { color: var(--acento); }
+.header-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(168,216,120,0.2);
+  border: 1px solid rgba(168,216,120,0.4);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--acento);
+  margin-top: 12px;
+}
+.screen-header-simple {
+  background: var(--verde);
+  padding: 52px 20px 24px;
+}
+.screen-header-simple h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: 26px;
+  color: #fff;
+}
+.screen-header-simple p { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+
+/* ─── CARDS ─────────────────────────────────────────────── */
+.card-list { padding: 24px 16px 0; display: flex; flex-direction: column; gap: 14px; }
+.card {
+  background: var(--blanco);
+  border-radius: 18px;
+  border: 1px solid var(--borde);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+}
+.card-inner { padding: 18px 20px; }
+.card-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  margin-bottom: 6px;
+}
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--texto);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+.card-body { font-size: 13px; color: var(--texto-suave); line-height: 1.6; }
+
+/* ─── ZONA DE UPLOAD ────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed var(--borde);
+  border-radius: 14px;
+  background: var(--verde-suave);
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone:active { background: #d8eccc; transform: scale(0.99); }
+.upload-icon { font-size: 44px; margin-bottom: 10px; }
+.upload-title { font-family: 'Fraunces', serif; font-size: 18px; color: var(--verde-med); margin-bottom: 4px; }
+.upload-sub { font-size: 12px; color: var(--texto-suave); }
+#file-input {
+  position: absolute; inset: 0; opacity: 0;
+  cursor: pointer; width: 100%; height: 100%;
+}
+.preview-img {
+  width: 100%; border-radius: 12px;
+  max-height: 240px; object-fit: cover;
+  display: none; margin-bottom: 14px;
+}
+.btn-reset {
+  display: none;
+  font-size: 12px; color: var(--texto-suave);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; margin-bottom: 10px;
+}
+
+/* ─── BOTONES ───────────────────────────────────────────── */
+.btn {
+  width: 100%; padding: 15px;
+  border-radius: 12px; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center;
+  justify-content: center; gap: 8px;
+}
+.btn-primary { background: var(--verde); color: #fff; }
+.btn-primary:active { background: #0f2409; transform: scale(0.98); }
+.btn-secondary { background: var(--verde-suave); color: var(--verde-med); }
+.btn-secondary:active { background: #d8eccc; transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+/* ─── RESULTADO IA ──────────────────────────────────────── */
+.result-box {
+  background: var(--tierra-claro);
+  border: 1px solid #dfc97a;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-top: 14px;
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.result-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--tierra); margin-bottom: 10px;
+}
+.result-text { font-size: 14px; color: var(--texto); line-height: 1.7; }
+
+/* ─── THINKING / LOADING ────────────────────────────────── */
+.thinking-wrap {
+  display: none;
+  padding: 16px 20px;
+  align-items: center;
+  gap: 12px;
+}
+.thinking-wrap.show { display: flex; }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--verde-claro);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse {
+  0%,100% { opacity:0.25; transform:scale(0.8); }
+  50%      { opacity:1;    transform:scale(1); }
+}
+.thinking-label { font-size: 13px; color: var(--texto-suave); }
+
+/* ─── CHAT ──────────────────────────────────────────────── */
+.chat-area {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: calc(100vh - 200px);
+}
+.bubble {
+  max-width: 86%;
+  padding: 13px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  animation: fadeIn 0.25s ease;
+}
+.bubble-ia {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  color: var(--texto);
+  border-radius: 4px 18px 18px 18px;
+  align-self: flex-start;
+  box-shadow: var(--sombra);
+}
+.bubble-user {
+  background: var(--verde-med);
+  color: #fff;
+  border-radius: 18px 4px 18px 18px;
+  align-self: flex-end;
+}
+.ia-label {
+  font-size: 10px; font-weight: 500;
+  color: var(--verde-claro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.chat-input-wrap {
+  position: fixed;
+  bottom: calc(58px + env(safe-area-inset-bottom));
+  left: 0; right: 0;
+  background: rgba(250,248,243,0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--borde);
+  padding: 10px 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 50;
+}
+.chat-input {
+  flex: 1; padding: 12px 16px;
+  border-radius: 24px;
+  border: 1.5px solid var(--borde);
+  background: var(--blanco);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--texto);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: var(--verde-claro); }
+.send-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--verde-med); border: none;
+  color: #fff; font-size: 20px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.18s;
+}
+.send-btn:active { background: var(--verde); transform: scale(0.95); }
+
+/* ─── CLIMA ─────────────────────────────────────────────── */
+.clima-hero {
+  background: linear-gradient(160deg, #0f2409 0%, #1a3a0f 50%, #2d5a1b 100%);
+  border-radius: 20px;
+  padding: 24px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.clima-hero::before {
+  content: '☁';
+  position: absolute;
+  right: -10px; top: -10px;
+  font-size: 120px;
+  opacity: 0.05;
+}
+.clima-loc { font-size: 12px; opacity: 0.55; margin-bottom: 8px; }
+.clima-temp {
+  font-family: 'Fraunces', serif;
+  font-size: 64px; font-weight: 300;
+  line-height: 1; letter-spacing: -2px;
+}
+.clima-desc { font-size: 15px; opacity: 0.75; margin-top: 6px; }
+.clima-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-top: 20px;
+}
+.clima-item {
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 8px;
+  text-align: center;
+}
+.clima-item-val { font-size: 18px; font-weight: 500; }
+.clima-item-label { font-size: 10px; opacity: 0.65; margin-top: 3px; }
+.alerta {
+  background: #fff8e1;
+  border: 1px solid #f0c040;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: none;
+  gap: 12px;
+  align-items: flex-start;
+  animation: fadeIn 0.3s ease;
+}
+.alerta.show { display: flex; }
+.alerta-icon { font-size: 22px; flex-shrink: 0; }
+.alerta-text { font-size: 13px; color: #7a5800; line-height: 1.6; }
+
+/* ─── PERFIL ────────────────────────────────────────────── */
+.perfil-hero {
+  background: var(--verde);
+  padding: 52px 20px 30px;
+  text-align: center;
+}
+.perfil-avatar {
+  width: 76px; height: 76px; border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  border: 2px solid rgba(168,216,120,0.3);
+}
+.perfil-nombre { font-family: 'Fraunces', serif; font-size: 24px; color: #fff; font-weight: 300; }
+.perfil-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+.plan-badge {
+  display: inline-block;
+  background: rgba(168,216,120,0.15);
+  border: 1px solid rgba(168,216,120,0.4);
+  color: var(--acento);
+  border-radius: 20px;
+  padding: 4px 16px; font-size: 12px; margin-top: 12px;
+}
+
+.consultas-bar {
+  background: var(--verde-suave);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 20px 16px 0;
+}
+.consultas-label { font-size: 12px; color: var(--texto-suave); margin-bottom: 10px; font-weight: 500; }
+.bar-wrap { background: var(--borde); border-radius: 6px; height: 8px; overflow: hidden; }
+.bar-fill {
+  height: 100%; background: linear-gradient(90deg, var(--verde-claro), var(--acento));
+  border-radius: 6px; transition: width 0.5s ease;
+}
+.consultas-count { font-size: 12px; color: var(--verde-med); font-weight: 500; margin-top: 8px; }
+
+.api-section { padding: 16px; }
+.api-card {
+  background: var(--blanco);
+  border-radius: 16px; border: 1px solid var(--borde);
+  padding: 18px 20px; box-shadow: var(--sombra);
+}
+.api-title { font-size: 15px; font-weight: 500; color: var(--texto); margin-bottom: 8px; }
+.api-desc { font-size: 13px; color: var(--texto-suave); line-height: 1.6; margin-bottom: 14px; }
+.api-link { color: var(--verde-claro); text-decoration: underline; }
+.api-input-wrap { display: flex; gap: 8px; }
+.api-input {
+  flex: 1; padding: 11px 14px;
+  border-radius: 10px; border: 1.5px solid var(--borde);
+  font-size: 13px; font-family: monospace;
+  outline: none; color: var(--texto);
+  background: var(--crema); transition: border-color 0.2s;
+}
+.api-input:focus { border-color: var(--verde-claro); }
+.api-btn {
+  padding: 11px 16px; border-radius: 10px;
+  background: var(--verde-med); color: #fff;
+  border: none; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: all 0.18s;
+}
+.api-btn:active { background: var(--verde); transform: scale(0.97); }
+.api-ok { font-size: 12px; color: var(--verde-claro); margin-top: 8px; display: none; font-weight: 500; }
+
+.field-group { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 500;
+  color: var(--texto-suave); margin-bottom: 7px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.field input, .field select {
+  width: 100%; padding: 13px 15px;
+  border-radius: 12px; border: 1.5px solid var(--borde);
+  background: var(--blanco); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--texto); outline: none;
+  transition: border-color 0.2s; appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--verde-claro); }
+
+.sep { height: 1px; background: var(--borde); margin: 8px 0; }
+
+/* ─── TIP CARD ──────────────────────────────────────────── */
+.tip-card {
+  background: linear-gradient(135deg, var(--verde-suave), #f0f8e8);
+  border: 1px solid #c5ddb0;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.tip-emoji { font-size: 28px; margin-bottom: 8px; }
+.tip-title { font-family: 'Fraunces', serif; font-size: 17px; color: var(--verde-med); margin-bottom: 6px; }
+.tip-body { font-size: 13px; color: var(--texto-suave); line-height: 1.6; }
+
+/* ─── TOAST ─────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--texto); color: #fff; padding: 10px 20px;
+  border-radius: 24px; font-size: 13px; z-index: 200;
+  opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── FREEMIUM OVERLAY ──────────────────────────────────── */
+.freemium-msg {
+  background: var(--rojo-suave);
+  border: 1px solid #f5c6c0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-top: 14px;
+  display: none;
+  text-align: center;
+}
+.freemium-msg p { font-size: 14px; color: var(--rojo); line-height: 1.6; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVEGACIÓN ══════════════════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-tab active" onclick="showScreen('diagnostico')" id="tab-diagnostico">
+    <span class="nav-icon">🌿</span>Diagnóstico
+  </button>
+  <button class="nav-tab" onclick="showScreen('chat')" id="tab-chat">
+    <span class="nav-icon">💬</span>Consultar
+  </button>
+  <button class="nav-tab" onclick="showScreen('clima')" id="tab-clima">
+    <span class="nav-icon">🌤️</span>Clima
+  </button>
+  <button class="nav-tab" onclick="showScreen('perfil')" id="tab-perfil">
+    <span class="nav-icon">👤</span>Perfil
+  </button>
+</nav>
+
+<!-- ═══ PANTALLA: DIAGNÓSTICO ══════════════════════════════ -->
+<div class="screen active" id="screen-diagnostico">
+  <div class="screen-header">
+    <div class="header-logo">Campo<span>IA</span></div>
+    <div class="header-sub">Tu agrónomo digital, 24/7</div>
+    <div class="header-badge" id="cultivo-badge">🌱 Soja · Maíz</div>
+  </div>
+
+  <div class="card-list">
+
+    <!-- Upload + diagnóstico -->
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-label">Diagnóstico inteligente</div>
+        <div class="card-title">Fotografiá tu cultivo</div>
+        <div class="card-body">Sacá una foto de la planta, hoja o síntoma y la IA te dice qué tiene y cómo tratarlo.</div>
+      </div>
+      <div class="card-inner" style="padding-top:0">
+
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleImage(this)">
+          <div class="upload-icon">📷</div>
+          <div class="upload-title">Tocar para fotografiar</div>
+          <div class="upload-sub">También podés subir desde la galería</div>
+        </div>
+
+        <img id="preview-img" class="preview-img" alt="Vista previa">
+        <button class="btn-reset" id="btn-reset" onclick="resetFoto()">← Sacar otra foto</button>
+
+        <div class="thinking-wrap" id="thinking-diag">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <span class="thinking-label">Analizando tu cultivo con IA...</span>
+        </div>
+
+        <div class="result-box" id="result-box">
+          <div class="result-label">🌾 Diagnóstico CampoIA</div>
+          <div class="result-text" id="result-text"></div>
+        </div>
+
+        <div class="freemium-msg" id="freemium-diag">
+          <p>Usaste tus 5 diagnósticos gratuitos del mes. Para continuar, ingresá tu clave API de Claude en <strong>Perfil</strong>.</p>
+          <button class="btn btn-primary" onclick="showScreen('perfil')">Ir a Perfil</button>
+        </div>
+
+        <button class="btn btn-primary" id="btn-diagnosticar" style="margin-top:12px;display:none" onclick="diagnosticar()">
+          🔍 Analizar con IA
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Tip del día -->
+    <div class="tip-card">
+      <div class="tip-emoji" id="tip-emoji">💡</div>
+      <div class="tip-title" id="tip-titulo">Cargando consejo del día...</div>
+      <div class="tip-body" id="tip-body"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ PANTALLA: CHAT ══════════════════════════════════════ -->
+<div class="screen" id="screen-chat">
+  <div class="screen-header-simple">
+    <h1>Consultá</h1>
+    <p>Preguntá cualquier cosa sobre tu campo</p>
+  </div>
+
+  <div class="chat-area" id="chat-area">
+    <div class="bubble bubble-ia">
+      <div class="ia-label">CampoIA</div>
+      ¡Hola! Soy tu asistente agronómico especializado en soja y maíz para Argentina. Podés preguntarme sobre plagas, enfermedades, fertilización, cuándo sembrar, precios o cualquier duda del campo. ¿En qué te ayudo hoy?
+    </div>
+  </div>
+
+  <div class="chat-input-wrap">
+    <input
+      class="chat-input"
+      id="chat-input"
+      type="text"
+      placeholder="Ej: ¿cuándo aplico fungicida en soja?"
+      onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"
+    >
+    <button class="send-btn" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- ═══ PANTALLA: CLIMA ═════════════════════════════════════ -->
+<div class="screen" id="screen-clima">
+  <div class="screen-header-simple">
+    <h1>Clima</h1>
+    <p>Pronóstico y alertas para tu lote</p>
+  </div>
+
+  <div class="card-list">
+
+    <div class="clima-hero">
+      <div class="clima-loc" id="clima-loc">📍 Obteniendo ubicación...</div>
+      <div class="clima-temp" id="clima-temp">--°</div>
+      <div class="clima-desc" id="clima-desc">Cargando condiciones...</div>
+      <div class="clima-grid">
+        <div class="clima-item">
+          <div class="clima-item-val" id="clima-lluvia">--</div>
+          <div class="clima-item-label">Lluvia mm</div>
+        </div>
+        <div class="clima-item">
+          <div class="clima-item-val" id="clima-humedad">--</div>
+          <div class="clima-item-label">Humedad %</div>
+        </div>
+        <div class="clima-item">
+          <div class="clima-item-val" id="clima-viento">--</div>
+          <div class="clima-item-label">Viento km/h</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alerta" id="alerta-clima">
+      <div class="alerta-icon">⚠️</div>
+      <div class="alerta-text" id="alerta-texto"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-label">Recomendación agronómica</div>
+        <div class="card-title" id="rec-titulo">Analizando condiciones...</div>
+        <div class="card-body" id="rec-body">La IA va a evaluar el clima y darte una recomendación para tus cultivos.</div>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" style="margin:0 16px 16px" onclick="cargarClima()">
+      🔄 Actualizar clima
+    </button>
+
+  </div>
+</div>
+
+<!-- ═══ PANTALLA: PERFIL ════════════════════════════════════ -->
+<div class="screen" id="screen-perfil">
+
+  <div class="perfil-hero">
+    <div class="perfil-avatar">👨‍🌾</div>
+    <div class="perfil-nombre" id="perfil-nombre-display">Tu Perfil</div>
+    <div class="perfil-sub" id="perfil-sub-display">Completá tus datos para personalizar la IA</div>
+    <div class="plan-badge">🌱 Plan Semilla · Gratis</div>
+  </div>
+
+  <!-- Barra de consultas -->
+  <div class="consultas-bar">
+    <div class="consultas-label">Consultas gratuitas este mes</div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="bar-fill" style="width:0%"></div>
+    </div>
+    <div class="consultas-count" id="consultas-count">0 / 5 consultas gratuitas</div>
+  </div>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <div class="api-card">
+      <div class="api-title">🔑 Clave API de Claude (requerida)</div>
+      <div class="api-desc">
+        Para usar la IA, ingresá tu clave gratuita de Anthropic.<br>
+        Conseguila en <a class="api-link" href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key.<br>
+        La clave se guarda <strong>solo en tu celular</strong>, nunca en servidores.
+      </div>
+      <div class="api-input-wrap">
+        <input type="password" class="api-input" id="api-key-input" placeholder="sk-ant-api03-...">
+        <button class="api-btn" onclick="guardarApiKey()">Guardar</button>
+      </div>
+      <div class="api-ok" id="api-ok">✓ Clave guardada. ¡Ya podés usar la IA!</div>
+    </div>
+  </div>
+
+  <!-- Datos del productor -->
+  <div class="field-group">
+    <div class="field">
+      <label>Tu nombre</label>
+      <input type="text" id="campo-nombre" placeholder="Ej: Juan Pérez" oninput="guardarPerfil()">
+    </div>
+    <div class="field">
+      <label>Provincia</label>
+      <select id="campo-provincia" onchange="guardarPerfil()">
+        <option value="">Seleccioná tu provincia...</option>
+        <option>Buenos Aires</option>
+        <option>Córdoba</option>
+        <option>Santa Fe</option>
+        <option>Entre Ríos</option>
+        <option>La Pampa</option>
+        <option>Santiago del Estero</option>
+        <option>Tucumán</option>
+        <option>Chaco</option>
+        <option>Salta</option>
+        <option>Formosa</option>
+        <option>Corrientes</option>
+        <option>Misiones</option>
+        <option>San Luis</option>
+        <option>Mendoza</option>
+        <option>Otra</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Cultivo principal</label>
+      <select id="campo-cultivo" onchange="guardarPerfil()">
+        <option value="soja-maiz">Soja y Maíz</option>
+        <option value="soja">Solo Soja</option>
+        <option value="maiz">Solo Maíz</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Hectáreas aproximadas</label>
+      <select id="campo-hectareas" onchange="guardarPerfil()">
+        <option value="">Seleccioná...</option>
+        <option>Menos de 50 ha</option>
+        <option>50 – 200 ha</option>
+        <option>200 – 500 ha</option>
+        <option>Más de 500 ha</option>
+      </select>
+    </div>
+
+    <div class="sep"></div>
+
+    <button class="btn btn-secondary" onclick="limpiarMes()">
+      🔄 Reiniciar consultas del mes
+    </button>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── ESTADO ─────────────────────────────────────────────────
+let apiKey      = localStorage.getItem('campoIA_key') || '';
+let consultas   = parseInt(localStorage.getItem('campoIA_consultas') || '0');
+let imageBase64 = null;
+let chatHistory = [];
+const LIMITE    = 5;
+
+// ─── TIPS DIARIOS ────────────────────────────────────────────
+const TIPS = [
+  { emoji:'🌿', titulo:'Monitoreo preventivo de soja', body:'Revisá tus lotes dos veces por semana en estadio R1-R3. Es el período de mayor riesgo para roya asiática. Un diagnóstico temprano puede ahorrarte hasta un 30% del rendimiento.' },
+  { emoji:'🌽', titulo:'Maíz: control de malezas temprano', body:'El maíz es muy sensible a la competencia de malezas entre V3 y V6. Actuá antes de ese estadio para no comprometer el rendimiento final.' },
+  { emoji:'💧', titulo:'Cuándo regar en soja', body:'El período crítico de la soja para el agua es R1-R5 (floración a llenado de grano). Una sequía en esos 40 días puede reducir el rinde hasta un 40%.' },
+  { emoji:'🐛', titulo:'Oruga de las leguminosas', body:'Si ves hojas de soja con bordes comidos en forma de "media luna", revisá el envés: probablemente haya larvas de Anticarsia gemmatalis. El umbral de daño económico es 1,5 larvas por planta.' },
+  { emoji:'🌡️', titulo:'Temperatura y germinación del maíz', body:'El maíz germina bien entre 10°C y 32°C. Sembrar con suelo por debajo de 10°C en los 5 cm superficiales genera emergencias irregulares y plantas débiles.' },
+  { emoji:'⚗️', titulo:'Fertilización de maíz', body:'El maíz extrae 22 kg de N por tonelada de grano producido. En lotes objetivo de 10 tn/ha, calculá al menos 200 kg/ha de urea distribuida en siembra + V6.' },
+  { emoji:'🌾', titulo:'Fecha de siembra y soja', body:'En el NEA y Buenos Aires, las siembras de soja entre el 1° y 20 de noviembre suelen dar los mejores rindes. Sembrar en diciembre reduce el potencial hasta un 15%.' },
+];
+
+// ─── NAVEGACIÓN ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'clima')  cargarClima();
+  if (id === 'perfil') renderPerfil();
+}
+
+// ─── PERFIL ───────────────────────────────────────────────────
+function guardarPerfil() {
+  const n = document.getElementById('campo-nombre').value.trim();
+  const p = document.getElementById('campo-provincia').value;
+  const c = document.getElementById('campo-cultivo').value;
+  const h = document.getElementById('campo-hectareas').value;
+  localStorage.setItem('campoIA_perfil', JSON.stringify({ n, p, c, h }));
+
+  if (n) {
+    document.getElementById('perfil-nombre-display').textContent = n;
+    document.getElementById('perfil-sub-display').textContent =
+      [p, h].filter(Boolean).join(' · ') || 'Completá tus datos';
+  }
+  const labels = { 'soja-maiz':'🌱 Soja · Maíz', 'soja':'🌿 Soja', 'maiz':'🌽 Maíz' };
+  document.getElementById('cultivo-badge').textContent = labels[c] || '🌱 Soja · Maíz';
+}
+
+function renderPerfil() {
+  const raw = localStorage.getItem('campoIA_perfil');
+  if (raw) {
+    const { n, p, c, h } = JSON.parse(raw);
+    if (n) document.getElementById('campo-nombre').value = n;
+    if (p) document.getElementById('campo-provincia').value = p;
+    if (c) document.getElementById('campo-cultivo').value = c;
+    if (h) document.getElementById('campo-hectareas').value = h;
+    if (n) {
+      document.getElementById('perfil-nombre-display').textContent = n;
+      document.getElementById('perfil-sub-display').textContent =
+        [p, h].filter(Boolean).join(' · ') || 'Completá tus datos';
+    }
+  }
+  if (apiKey) {
+    document.getElementById('api-key-input').value = apiKey;
+    document.getElementById('api-ok').style.display = 'block';
+  }
+  actualizarBarraConsultas();
+}
+
+function actualizarBarraConsultas() {
+  const pct = Math.min(100, Math.round((consultas / LIMITE) * 100));
+  document.getElementById('bar-fill').style.width = pct + '%';
+  document.getElementById('consultas-count').textContent =
+    `${consultas} / ${LIMITE} consultas gratuitas`;
+}
+
+function guardarApiKey() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k.startsWith('sk-')) {
+    showToast('La clave debe empezar con sk-ant-...');
+    return;
+  }
+  apiKey = k;
+  localStorage.setItem('campoIA_key', k);
+  document.getElementById('api-ok').style.display = 'block';
+  showToast('✓ Clave guardada correctamente');
+}
+
+function limpiarMes() {
+  consultas = 0;
+  localStorage.setItem('campoIA_consultas', '0');
+  actualizarBarraConsultas();
+  document.getElementById('freemium-diag').style.display = 'none';
+  showToast('Consultas reiniciadas');
+}
+
+// ─── IMAGEN ───────────────────────────────────────────────────
+function handleImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const data = e.target.result;
+    imageBase64 = data.split(',')[1];
+    const img = document.getElementById('preview-img');
+    img.src = data;
+    img.style.display = 'block';
+    document.getElementById('btn-reset').style.display = 'block';
+    document.getElementById('btn-diagnosticar').style.display = 'flex';
+    document.getElementById('upload-zone').style.display = 'none';
+    document.getElementById('result-box').style.display = 'none';
+    document.getElementById('freemium-diag').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetFoto() {
+  imageBase64 = null;
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('btn-reset').style.display = 'none';
+  document.getElementById('btn-diagnosticar').style.display = 'none';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('result-box').style.display = 'none';
+  document.getElementById('file-input').value = '';
+}
+
+// ─── IA: DIAGNÓSTICO ──────────────────────────────────────────
+async function diagnosticar() {
+  if (!imageBase64) return;
+  if (!verificarLimite('diag')) return;
+
+  const btn = document.getElementById('btn-diagnosticar');
+  const thinking = document.getElementById('thinking-diag');
+
+  btn.disabled = true;
+  thinking.classList.add('show');
+  document.getElementById('result-box').style.display = 'none';
+
+  const { cultivo, provincia } = getPerfil();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 700,
+        messages: [{
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 }
+            },
+            {
+              type: 'text',
+              text: `Sos un ingeniero agrónomo con 20 años de experiencia en ${cultivo} en ${provincia}, Argentina. Analizá esta imagen del cultivo con criterio técnico pero respondé en lenguaje simple, como le hablarías a un productor de confianza.
+
+Respondé con este formato exacto (usá los emojis al inicio de cada sección):
+
+🔍 QUÉ VEO:
+[Describí brevemente lo que observás en la imagen]
+
+⚠️ DIAGNÓSTICO:
+[Indicá la enfermedad, plaga, deficiencia o estado. Si es más de una posibilidad, mencionalas en orden de probabilidad]
+
+💊 QUÉ HACER:
+[Acción concreta. Si hay un agroquímico específico, mencioná el principio activo. Dosis aproximada si la conocés]
+
+📅 URGENCIA:
+[Cuánto tiempo tenés para actuar: inmediata / esta semana / puede esperar]
+
+💰 COSTO ESTIMADO:
+[Costo aproximado del tratamiento en USD/ha si es posible]
+
+Si la imagen no muestra un cultivo agrícola, indicalo amablemente.`
+            }
+          ]
+        }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const texto = data.content?.[0]?.text || 'No se pudo obtener el diagnóstico.';
+    document.getElementById('result-text').innerHTML = texto.replace(/\n/g, '<br>');
+    document.getElementById('result-box').style.display = 'block';
+    registrarConsulta();
+
+  } catch (e) {
+    document.getElementById('result-text').innerHTML =
+      '⚠️ Error al conectar con la IA.<br><br>Verificá que tu clave API sea correcta en la sección <strong>Perfil</strong>.';
+    document.getElementById('result-box').style.display = 'block';
+  }
+
+  thinking.classList.remove('show');
+  btn.disabled = false;
+}
+
+// ─── IA: CHAT ─────────────────────────────────────────────────
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  if (!verificarLimite('chat')) return;
+
+  input.value = '';
+  const area = document.getElementById('chat-area');
+
+  // Burbuja usuario
+  const userBubble = document.createElement('div');
+  userBubble.className = 'bubble bubble-user';
+  userBubble.textContent = msg;
+  area.appendChild(userBubble);
+  chatHistory.push({ role: 'user', content: msg });
+  area.scrollTop = area.scrollHeight;
+
+  // Burbuja IA (loading)
+  const iaBubble = document.createElement('div');
+  iaBubble.className = 'bubble bubble-ia';
+  iaBubble.innerHTML = `
+    <div class="ia-label">CampoIA</div>
+    <div style="display:flex;gap:6px;align-items:center;padding:4px 0">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>`;
+  area.appendChild(iaBubble);
+  area.scrollTop = area.scrollHeight;
+
+  const { cultivo, provincia } = getPerfil();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 500,
+        system: `Sos CampoIA, un asistente agronómico de confianza especializado en ${cultivo} en ${provincia}, Argentina. Hablás como un agrónomo experimentado que conoce al productor de hace años: directo, concreto, sin vueltas. Usás español rioplatense (vos, en vez de tú). Cuando das números, son números reales de Argentina. Cuando das consejos, son accionables hoy. Nunca decís "depende" sin dar al menos una respuesta concreta. Máximo 4 párrafos cortos.`,
+        messages: chatHistory.slice(-10) // últimas 10 para no agotar tokens
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const respuesta = data.content?.[0]?.text || 'No pude procesar tu consulta.';
+    chatHistory.push({ role: 'assistant', content: respuesta });
+    iaBubble.innerHTML = `<div class="ia-label">CampoIA</div>${respuesta.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>')}`;
+    registrarConsulta();
+
+  } catch (e) {
+    iaBubble.innerHTML = `<div class="ia-label">CampoIA</div>⚠️ Error de conexión. Verificá tu clave API en Perfil.`;
+  }
+
+  area.scrollTop = area.scrollHeight;
+}
+
+// ─── CLIMA ────────────────────────────────────────────────────
+let climaCargado = false;
+
+async function cargarClima() {
+  if (!navigator.geolocation) {
+    document.getElementById('clima-loc').textContent = 'Geolocalización no disponible';
+    return;
+  }
+  document.getElementById('clima-loc').textContent = '📍 Obteniendo ubicación...';
+  document.getElementById('clima-temp').textContent = '--°';
+
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude: lat, longitude: lon } = pos.coords;
+    document.getElementById('clima-loc').textContent =
+      `📍 Lat ${lat.toFixed(3)}, Lon ${lon.toFixed(3)}`;
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&daily=temperature_2m_min,precipitation_sum&timezone=America/Argentina/Buenos_Aires&forecast_days=3`;
+      const res = await fetch(url);
+      const d = await res.json();
+      const c = d.current;
+
+      const temp    = Math.round(c.temperature_2m);
+      const hum     = Math.round(c.relative_humidity_2m);
+      const lluvia  = parseFloat(c.precipitation).toFixed(1);
+      const viento  = Math.round(c.wind_speed_10m);
+
+      document.getElementById('clima-temp').textContent    = temp + '°C';
+      document.getElementById('clima-desc').textContent    = descClima(c.weather_code);
+      document.getElementById('clima-lluvia').textContent  = lluvia;
+      document.getElementById('clima-humedad').textContent = hum + '%';
+      document.getElementById('clima-viento').textContent  = viento;
+
+      // Alertas agronómicas
+      const alertas = [];
+      const tempMin3d = d.daily?.temperature_2m_min?.[2];
+      if (tempMin3d !== undefined && tempMin3d < 3)
+        alertas.push('🥶 Helada probable en 72hs (mín ' + Math.round(tempMin3d) + '°C). No sembrar cultivos sensibles. Monitorear implantaciones jóvenes de soja.');
+      if (parseFloat(lluvia) > 25)
+        alertas.push('🌧️ Lluvia abundante. Evitar pulverizaciones y entrada de maquinaria pesada. Riesgo de compactación de suelo.');
+      if (hum > 85 && temp > 20)
+        alertas.push('💧 Alta humedad + temperatura elevada = condiciones ideales para roya asiática y otras enfermedades foliares. Revisá lotes en R1-R3.');
+      if (viento > 30)
+        alertas.push('💨 Viento fuerte (' + viento + ' km/h). No realizar pulverizaciones hoy. Esperá que baje a menos de 15 km/h.');
+
+      const alertaEl = document.getElementById('alerta-clima');
+      if (alertas.length) {
+        document.getElementById('alerta-texto').innerHTML = alertas.join('<br><br>');
+        alertaEl.classList.add('show');
+      } else {
+        alertaEl.classList.remove('show');
+      }
+
+      // Recomendación agronómica
+      let titulo = 'Condiciones favorables';
+      let rec    = 'Las condiciones actuales son buenas para el desarrollo normal de tus cultivos. Continuá con el monitoreo preventivo habitual.';
+
+      if (temp > 35 && hum < 35) {
+        titulo = '⚠️ Estrés hídrico crítico';
+        rec    = 'Temperatura muy alta con baja humedad. Si el cultivo está en floración o llenado de grano, el estrés puede reducir el rinde significativamente. Evaluá riego urgente.';
+      } else if (parseFloat(lluvia) > 10) {
+        titulo = '✅ Buen momento post-lluvia';
+        rec    = 'Lluvia reciente. Esperá 24-48hs para que drene antes de entrar con maquinaria. Es buen momento para observar emergencia y estado general de cultivos.';
+      } else if (temp < 8) {
+        titulo = '🌡️ Temperatura baja';
+        rec    = 'Baja temperatura enlentece el desarrollo vegetativo. No es momento óptimo para sembrar. Si ya tenés cultivo implantado, monitoreá el estado de plantas en estadios tempranos.';
+      } else if (hum > 85 && temp > 18) {
+        titulo = '🍄 Alto riesgo de enfermedades';
+        rec    = 'Condiciones ideales para el avance de enfermedades fúngicas. Revisá aplicación preventiva de fungicida, especialmente en soja R1-R3.';
+      }
+
+      document.getElementById('rec-titulo').textContent = titulo;
+      document.getElementById('rec-body').textContent   = rec;
+      climaCargado = true;
+
+    } catch (e) {
+      document.getElementById('clima-desc').textContent = 'Error al obtener el clima. Verificá tu conexión.';
+    }
+
+  }, () => {
+    document.getElementById('clima-loc').textContent = '⚠️ Permití el acceso a la ubicación';
+    document.getElementById('clima-desc').textContent = 'Necesitamos tu GPS para el clima del lote.';
+  }, { timeout: 10000 });
+}
+
+function descClima(code) {
+  if (code === 0) return 'Cielo despejado ☀️';
+  if (code <= 3)  return 'Parcialmente nublado ⛅';
+  if (code <= 49) return 'Neblina / niebla 🌫️';
+  if (code <= 67) return 'Lluvia 🌧️';
+  if (code <= 77) return 'Nieve / granizo ❄️';
+  if (code <= 82) return 'Chaparrón 🌦️';
+  return 'Tormenta eléctrica ⛈️';
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────
+function getPerfil() {
+  const raw = localStorage.getItem('campoIA_perfil');
+  if (!raw) return { cultivo: 'soja y maíz', provincia: 'Argentina' };
+  const { c, p } = JSON.parse(raw);
+  const cultivoLabel = { 'soja-maiz':'soja y maíz', 'soja':'soja', 'maiz':'maíz' };
+  return {
+    cultivo:  cultivoLabel[c] || 'soja y maíz',
+    provincia: p || 'Argentina'
+  };
+}
+
+function verificarLimite(tipo) {
+  if (!apiKey) {
+    showToast('Ingresá tu clave API en Perfil primero');
+    showScreen('perfil');
+    return false;
+  }
+  // Con clave API propia, sin límite
+  return true;
+}
+
+function registrarConsulta() {
+  consultas++;
+  localStorage.setItem('campoIA_consultas', consultas.toString());
+  actualizarBarraConsultas();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── TIP DEL DÍA ──────────────────────────────────────────────
+function cargarTip() {
+  const idx = new Date().getDay() % TIPS.length;
+  const tip = TIPS[idx];
+  document.getElementById('tip-emoji').textContent  = tip.emoji;
+  document.getElementById('tip-titulo').textContent = tip.titulo;
+  document.getElementById('tip-body').textContent   = tip.body;
+}
+
+// ─── SERVICE WORKER (offline básico) ──────────────────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('fetch', e => {
+      if (e.request.url.includes('api.anthropic.com') || e.request.url.includes('api.open-meteo.com')) return;
+      e.respondWith(
+        caches.open('campoIA-v1').then(cache =>
+          cache.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+            cache.put(e.request, res.clone()); return res;
+          }))
+        )
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+}
+
+// ─── INIT ──────────────────────────────────────────────────────
+cargarTip();
+renderPerfil();
+</script>
+</body>
+</html>
